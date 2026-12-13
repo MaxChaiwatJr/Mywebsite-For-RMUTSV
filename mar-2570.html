@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รวมวิดีโอสื่อการสอน - เดือนมีนาคม 2570 (เทอม 2/2569)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --text-main: #333333;
+            --text-heading: #2c3e50;
+            --text-muted: #7f8c8d;
+            --card-bg: #f8f9fa;
+            --card-border: #e9ecef;
+            --card-hover-shadow: rgba(0,0,0,0.08);
+            --disabled-bg: #bdc3c7;
+            --disabled-text: #ffffff;
+        }
+
+        body.dark-mode {
+            --bg-color: #18191a;
+            --container-bg: #242526;
+            --text-main: #e4e6eb;
+            --text-heading: #e4e6eb;
+            --text-muted: #b0b3b8;
+            --card-bg: #3a3b3c;
+            --card-border: #4e4f50;
+            --card-hover-shadow: rgba(0,0,0,0.4);
+            --disabled-bg: #4a4b4c;
+            --disabled-text: #888888;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: background-color 0.3s;
+            position: relative;
+        }
+
+        .month-badge {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .month-badge span {
+            display: inline-block;
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .theme-toggle-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .theme-toggle-btn:hover {
+            filter: brightness(0.9);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-heading);
+            margin-top: 5px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .day-header.saturday {
+            background-color: #8e44ad;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            margin-top: 30px;
+        }
+        
+        .sat-group {
+            border-left: 4px solid #8e44ad;
+            padding-left: 15px;
+            margin-left: 10px;
+            margin-bottom: 25px;
+        }
+
+        .btn-sat { background-color: #8e44ad; color: white; border: none; }
+        .btn-sat:hover { background-color: #732d91; }
+
+        .day-header.sunday {
+            background-color: #e74c3c;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            margin-top: 40px;
+        }
+
+        .sun-group {
+            border-left: 4px solid #e74c3c;
+            padding-left: 15px;
+            margin-left: 10px;
+            margin-bottom: 25px;
+        }
+
+        .btn-sun { background-color: #e74c3c; color: white; border: none; }
+        .btn-sun:hover { background-color: #c0392b; }
+
+        .subject-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--text-heading);
+            margin-bottom: 12px;
+        }
+
+        .video-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--card-hover-shadow);
+        }
+
+        .video-card.pending {
+            opacity: 0.6;
+        }
+
+        .video-info { display: flex; flex-direction: column; }
+        .video-name { font-size: 1em; font-weight: 500; color: var(--text-main); }
+        .video-date { font-size: 0.85em; color: var(--text-muted); margin-top: 3px; }
+
+        .watch-btn {
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .watch-btn.disabled {
+            background-color: var(--disabled-bg);
+            color: var(--disabled-text);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            .video-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .watch-btn { width: 100%; justify-content: center; box-sizing: border-box; }
+            .sat-group, .sun-group { margin-left: 0; border-left: none; padding-left: 0; }
+            .theme-toggle-btn { position: relative; top: 0; right: 0; margin-bottom: 20px; width: 100%; justify-content: center; }
+            h1 { margin-top: 0; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="container">
+        <button class="theme-toggle-btn" id="themeToggle">
+            <span id="themeIcon">☀️</span> โหมดสว่าง
+        </button>
+
+        <div class="month-badge">
+            <span>สำหรับเดือนมีนาคม 2570</span>
+        </div>
+
+        <h1>📚 ตารางวิดีโอเรียน (เทอม 2/2569)</h1>
+
+        <div class="day-header saturday">🗓️ วันเสาร์</div>
+
+        <div class="sat-group">
+            <div class="subject-title">📌 1. วิชา โรงต้นกำลังและสถานีย่อย</div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+        </div>
+
+        <div class="sat-group">
+            <div class="subject-title">📌 2. วิชา การออกแบบระบบไฟฟ้า</div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+        </div>
+
+        <div class="day-header sunday">🗓️ วันอาทิตย์</div>
+
+        <div class="sun-group">
+            <div class="subject-title">📌 1. วิชา การแปลงรูปกำลังไฟฟ้า</div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+        </div>
+
+        <div class="sun-group">
+            <div class="subject-title">📌 2. วิชา กฎหมายธุรกิจสำหรับผู้ประกอบการ</div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+        </div>
+
+        <div class="sun-group">
+            <div class="subject-title">📌 3. วิชา ระบบควบคุมเชิงตรรกะที่สามารถโปรแกรมได้ขั้นสูง</div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+        </div>
+
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'light') {
+            body.classList.remove('dark-mode');
+            themeToggle.innerHTML = '<span id="themeIcon">🌙</span> โหมดกลางคืน';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                themeToggle.innerHTML = '<span id="themeIcon">☀️</span> โหมดสว่าง';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.innerHTML = '<span id="themeIcon">🌙</span> โหมดกลางคืน';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
+
+</body>
+</html>
