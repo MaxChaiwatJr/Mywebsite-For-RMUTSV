@@ -25,6 +25,10 @@
             --checked-bg: #e8f5e9;
             --checked-border: #81c784;
             --accent-check: #2e7d32;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #e9ecef;
+            --nav-hover-bg: #f1f3f5;
+            --highlight-border: #2e7d32;
         }
 
         body.dark-mode {
@@ -44,6 +48,14 @@
             --checked-bg: #1e3322;
             --checked-border: #2e7d32;
             --accent-check: #66bb6a;
+            --sidebar-bg: #242526;
+            --sidebar-border: #3a3b3c;
+            --nav-hover-bg: #3a3b3c;
+            --highlight-border: #66bb6a;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -54,10 +66,110 @@
             padding: 20px;
             transition: background-color 0.3s, color 0.3s;
         }
+
+        .layout-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        /* คอลัมน์ซ้ายบนสุด: คงที่ (sticky) ตลอดเวลาแม้เลื่อนหน้าจอ */
+        .subject-sidebar {
+            width: 270px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 20px;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: background-color 0.3s, border-color 0.3s;
+            z-index: 20;
+        }
+
+        .sidebar-header {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: var(--text-heading);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--sidebar-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-day-label {
+            font-size: 0.78em;
+            font-weight: 600;
+            margin: 10px 0 6px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .sidebar-day-label.sat {
+            background: rgba(142, 68, 173, 0.15);
+            color: #b565d8;
+        }
+
+        body:not(.dark-mode) .sidebar-day-label.sat {
+            color: #732d91;
+        }
+
+        .sidebar-day-label.sun {
+            background: rgba(231, 76, 60, 0.15);
+            color: #ff7666;
+        }
+
+        body:not(.dark-mode) .sidebar-day-label.sun {
+            color: #c0392b;
+        }
+
+        .subject-nav-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 9px 11px;
+            margin-bottom: 7px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.84em;
+            font-weight: 500;
+            line-height: 1.35;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+            display: block;
+        }
+
+        .subject-nav-btn:hover {
+            background: var(--nav-hover-bg);
+            transform: translateX(2px);
+        }
+
+        .subject-nav-btn.sat-btn {
+            border-left: 3px solid #8e44ad;
+        }
+
+        .subject-nav-btn.sun-btn {
+            border-left: 3px solid #e74c3c;
+        }
+
+        .subject-nav-btn.active-subject {
+            border-color: var(--highlight-border);
+            background: var(--nav-hover-bg);
+            font-weight: 600;
+        }
         
         .container {
+            flex: 1;
+            min-width: 0;
             max-width: 800px;
-            margin: 0 auto;
             background: var(--container-bg);
             padding: 30px;
             border-radius: 12px;
@@ -170,6 +282,7 @@
             padding-left: 15px;
             margin-left: 10px;
             margin-bottom: 30px;
+            scroll-margin-top: 20px;
         }
 
         .btn-sat { background-color: #8e44ad; color: white; border: none; }
@@ -190,6 +303,7 @@
             padding-left: 15px;
             margin-left: 10px;
             margin-bottom: 30px;
+            scroll-margin-top: 20px;
         }
 
         .btn-sun { background-color: #e74c3c; color: white; border: none; }
@@ -252,6 +366,11 @@
             opacity: 0.6;
         }
 
+        .video-card.latest-focus {
+            outline: 2px solid var(--highlight-border);
+            box-shadow: 0 0 0 4px rgba(102, 187, 106, 0.18);
+        }
+
         
         .video-left {
             display: flex;
@@ -301,7 +420,29 @@
             pointer-events: none;
         }
 
+        @media (max-width: 900px) {
+            .layout-wrapper { flex-direction: column; align-items: stretch; }
+            .subject-sidebar {
+                width: 100%;
+                box-sizing: border-box;
+                position: sticky;
+                top: 8px;
+                padding: 12px;
+            }
+            .sidebar-nav-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            .sidebar-day-label { margin: 4px 0; }
+            .subject-nav-btn { margin-bottom: 0; font-size: 0.8em; padding: 7px 9px; }
+            .container { max-width: none; }
+        }
+
         @media (max-width: 600px) {
+            body { padding: 10px; }
+            .container { padding: 18px; }
+            .sidebar-nav-grid { grid-template-columns: 1fr; }
             .video-card { flex-direction: column; align-items: flex-start; gap: 12px; }
             .watch-btn { width: 100%; justify-content: center; box-sizing: border-box; }
             .sat-group, .sun-group { margin-left: 0; border-left: none; padding-left: 0; }
@@ -317,7 +458,39 @@
 </head>
 <body class="dark-mode">
 
-    <div class="container">
+    <div class="layout-wrapper">
+        <!-- แถบเลือกวิชาซ้ายมือบนสุด (อยู่คงที่ตลอดเวลา แม้เลื่อนหน้าจอ) -->
+        <aside class="subject-sidebar" aria-label="เลือกวิชา">
+            <div class="sidebar-header">
+                <span>⚡ เลือกวิชา (ไปคลิปอัปเดต)</span>
+            </div>
+            <div class="sidebar-day-label sat">วันเสาร์</div>
+            <div class="sidebar-nav-grid">
+                <button type="button" class="subject-nav-btn sat-btn" data-target="subj-sat-1">
+                    1. โรงต้นกำลังและสถานีย่อย
+                </button>
+                <button type="button" class="subject-nav-btn sat-btn" data-target="subj-sat-2">
+                    2. การออกแบบระบบไฟฟ้า
+                </button>
+            </div>
+            <div class="sidebar-day-label sun">วันอาทิตย์</div>
+            <div class="sidebar-nav-grid">
+                <button type="button" class="subject-nav-btn sun-btn" data-target="subj-sun-1">
+                    1. การแปลงรูปกำลังไฟฟ้า
+                </button>
+                <button type="button" class="subject-nav-btn sun-btn" data-target="subj-sun-2">
+                    2. ปฏิบัติการแปลงรูปกำลังไฟฟ้า
+                </button>
+                <button type="button" class="subject-nav-btn sun-btn" data-target="subj-sun-3">
+                    3. กฎหมายธุรกิจสำหรับผู้ประกอบการ
+                </button>
+                <button type="button" class="subject-nav-btn sun-btn" data-target="subj-sun-4">
+                    4. ระบบควบคุมเชิงตรรกะฯ ขั้นสูง
+                </button>
+            </div>
+        </aside>
+
+        <div class="container">
         <button class="theme-toggle-btn" id="themeToggle">
             <span id="themeIcon">☀️</span> โหมดสว่าง
         </button>
@@ -353,7 +526,7 @@
         <!-- วันเสาร์ -->
         <div class="day-header saturday">🗓️ วันเสาร์</div>
 
-        <div class="sat-group">
+        <div class="sat-group" id="subj-sat-1">
             <div class="subject-title">📌 1. วิชา โรงต้นกำลังและสถานีย่อย</div>
             <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
             <div class="video-card "> <!-- 1. ลบ pending -->
@@ -521,7 +694,7 @@
             </div>
         </div>
 
-        <div class="sat-group">
+        <div class="sat-group" id="subj-sat-2">
             <div class="subject-title">📌 2. วิชา การออกแบบระบบไฟฟ้า</div>
             <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
             <div class="video-card"> <!-- 1. ลบ pending -->
@@ -692,7 +865,7 @@
         <!-- วันอาทิตย์ -->
         <div class="day-header sunday">🗓️ วันอาทิตย์</div>
 
-        <div class="sun-group">
+        <div class="sun-group" id="subj-sun-1">
             <div class="subject-title">📌 1. วิชา การแปลงรูปกำลังไฟฟ้า</div>
             <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
             <div class="video-card ">
@@ -860,7 +1033,7 @@
             </div>
         </div>
 
-        <div class="sun-group">
+        <div class="sun-group" id="subj-sun-2">
             <div class="subject-title">📌 2. วิชา ปฏิบัติการแปลงรูปกำลังไฟฟ้า</div>
             <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
             <div class="video-card pending"> <!-- 1. ลบ pending -->
@@ -1028,7 +1201,7 @@
             </div>
         </div>
 
-        <div class="sun-group">
+        <div class="sun-group" id="subj-sun-3">
             <div class="subject-title">📌 3. วิชา กฎหมายธุรกิจสำหรับผู้ประกอบการ</div>
             <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
             <div class="video-card pending"> <!-- 1. ลบ pending -->
@@ -1196,7 +1369,7 @@
             </div>
         </div>
 
-        <div class="sun-group">
+        <div class="sun-group" id="subj-sun-4">
             <div class="subject-title">📌 4. วิชา ระบบควบคุมเชิงตรรกะที่สามารถโปรแกรมได้ขั้นสูง</div>
             <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
             <div class="video-card"> <!-- 1. ลบ pending -->
@@ -1364,6 +1537,7 @@
             </div>
         </div>
 
+        </div>
     </div>
 
     <script>
@@ -1450,6 +1624,72 @@
         }
 
         updateProgressUI();
+
+        // คลิกปุ่มวิชาในแถบซ้าย -> เลื่อนไปที่ "คลิปอัปเดตล่าสุด" ของวิชานั้นทันที (ถ้ายังไม่มีคลิปอัปเดตจะเลื่อนไปที่หัวข้อวิชานั้น)
+        const navButtons = Array.from(document.querySelectorAll('.subject-nav-btn'));
+        let activeHighlightTimer = null;
+
+        function getLatestUploadedCard(groupEl) {
+            if (!groupEl) return null;
+            const cards = Array.from(groupEl.querySelectorAll('.video-card'));
+            // คลิปที่อัปเดตแล้วคือการ์ดที่ไม่มีคลาส pending และมีลิงก์จริง (ไม่ใช่ #)
+            const uploadedCards = cards.filter((card) => {
+                if (card.classList.contains('pending')) return false;
+                const link = card.querySelector('a.watch-btn');
+                const href = link ? (link.getAttribute('href') || '').trim() : '';
+                return href !== '' && !href.startsWith('#');
+            });
+            if (uploadedCards.length > 0) {
+                return uploadedCards[uploadedCards.length - 1];
+            }
+            return null;
+        }
+
+        function setActiveNavButton(targetId) {
+            navButtons.forEach((btn) => {
+                btn.classList.toggle('active-subject', btn.dataset.target === targetId);
+            });
+        }
+
+        navButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.dataset.target;
+                const groupEl = document.getElementById(targetId);
+                if (!groupEl) return;
+
+                setActiveNavButton(targetId);
+
+                document.querySelectorAll('.video-card.latest-focus').forEach((el) => {
+                    el.classList.remove('latest-focus');
+                });
+                if (activeHighlightTimer) clearTimeout(activeHighlightTimer);
+
+                const latestCard = getLatestUploadedCard(groupEl);
+                const scrollTarget = latestCard || groupEl;
+
+                scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                if (latestCard) {
+                    latestCard.classList.add('latest-focus');
+                    activeHighlightTimer = setTimeout(() => {
+                        latestCard.classList.remove('latest-focus');
+                    }, 2200);
+                }
+            });
+        });
+
+        // อัปเดตปุ่มวิชาที่กำลังอยู่ในมุมมองขณะเลื่อนหน้าจออัตโนมัติ
+        const subjectGroups = Array.from(document.querySelectorAll('.sat-group[id], .sun-group[id]'));
+        window.addEventListener('scroll', () => {
+            const triggerY = window.scrollY + 180;
+            let currentId = subjectGroups[0] ? subjectGroups[0].id : null;
+            for (const grp of subjectGroups) {
+                if (grp.offsetTop <= triggerY) {
+                    currentId = grp.id;
+                }
+            }
+            if (currentId) setActiveNavButton(currentId);
+        }, { passive: true });
 
     </script>
 
