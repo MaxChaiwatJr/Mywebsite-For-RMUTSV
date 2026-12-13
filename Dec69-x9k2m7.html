@@ -3,18 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>รวมวิดีโอสื่อการสอน (ภาคเรียนที่ 2/2569)</title>
+    <title>รวมวิดีโอสื่อการสอน - เดือนธันวาคม 2569 (เทอม 2/2569)</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <style>
-        
-        /* -----------------------------------
-           siwakon.t@rmutsvmail.com, abdulroauf.c@rmutsvmail.com, abidin.a@rmutsvmail.com, arrid.s@rmutsvmail.com, illiyas.m@rmutsvmail.com, muhammad.j@rmutsvmail.com, phanuwat.m@rmutsvmail.com*
-        ----------------------------------- */
-        /* -----------------------------------
-           ตัวแปรสีเริ่มต้น (โหมดสว่าง)
-        ----------------------------------- */
         :root {
             --bg-color: #f0f2f5;
             --container-bg: #ffffff;
@@ -26,11 +19,14 @@
             --card-hover-shadow: rgba(0,0,0,0.08);
             --disabled-bg: #bdc3c7;
             --disabled-text: #ffffff;
+            --divider-line: #dfe6e9;
+            --divider-bg: #eef2f7;
+            --divider-text: #2c3e50;
+            --checked-bg: #e8f5e9;
+            --checked-border: #81c784;
+            --accent-check: #2e7d32;
         }
 
-        /* -----------------------------------
-           ตัวแปรสีเมื่อเปิด Dark Mode
-        ----------------------------------- */
         body.dark-mode {
             --bg-color: #18191a;
             --container-bg: #242526;
@@ -42,6 +38,12 @@
             --card-hover-shadow: rgba(0,0,0,0.4);
             --disabled-bg: #4a4b4c;
             --disabled-text: #888888;
+            --divider-line: #4e4f50;
+            --divider-bg: #2f3031;
+            --divider-text: #e4e6eb;
+            --checked-bg: #1e3322;
+            --checked-border: #2e7d32;
+            --accent-check: #66bb6a;
         }
 
         body {
@@ -64,7 +66,6 @@
             position: relative;
         }
 
-        /* ป้ายกำกับเดือนด้านบนสุด */
         .month-badge {
             text-align: center;
             margin-bottom: 10px;
@@ -81,7 +82,6 @@
             font-weight: 500;
         }
 
-        /* ปุ่มสลับโหมด */
         .theme-toggle-btn {
             position: absolute;
             top: 20px;
@@ -109,13 +109,12 @@
             text-align: center;
             color: var(--text-heading);
             margin-top: 5px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             font-weight: 600;
         }
 
-        /* -----------------------------------
-           การตกแต่งสำหรับ "วันเสาร์" (สีม่วง)
-        ----------------------------------- */
+        
+
         .day-header.saturday {
             background-color: #8e44ad;
             color: white;
@@ -130,15 +129,12 @@
             border-left: 4px solid #8e44ad;
             padding-left: 15px;
             margin-left: 10px;
-            margin-bottom: 25px;
+            margin-bottom: 30px;
         }
 
         .btn-sat { background-color: #8e44ad; color: white; border: none; }
         .btn-sat:hover { background-color: #732d91; }
 
-        /* -----------------------------------
-           การตกแต่งสำหรับ "วันอาทิตย์" (สีแดง)
-        ----------------------------------- */
         .day-header.sunday {
             background-color: #e74c3c;
             color: white;
@@ -153,15 +149,41 @@
             border-left: 4px solid #e74c3c;
             padding-left: 15px;
             margin-left: 10px;
-            margin-bottom: 25px;
+            margin-bottom: 30px;
         }
 
         .btn-sun { background-color: #e74c3c; color: white; border: none; }
         .btn-sun:hover { background-color: #c0392b; }
 
-        /* -----------------------------------
-           สไตล์ของรายวิชาและกล่องวิดีโอ 
-        ----------------------------------- */
+        .month-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 22px 0 14px;
+        }
+
+        .month-divider:first-of-type {
+            margin-top: 10px;
+        }
+
+        .month-divider::before,
+        .month-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px dashed var(--divider-line);
+        }
+
+        .month-divider span {
+            padding: 4px 14px;
+            margin: 0 10px;
+            background-color: var(--divider-bg);
+            color: var(--divider-text);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
         .subject-title {
             font-size: 1.1em;
             font-weight: 600;
@@ -178,7 +200,7 @@
             padding: 15px 20px;
             border-radius: 8px;
             margin-bottom: 12px;
-            transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s, border-color 0.3s, opacity 0.3s;
         }
 
         .video-card:hover {
@@ -186,10 +208,11 @@
             box-shadow: 0 4px 8px var(--card-hover-shadow);
         }
 
-        /* ตกแต่งกล่องที่ยังไม่มีลิงก์ */
         .video-card.pending {
             opacity: 0.6;
         }
+
+        
 
         .video-info { display: flex; flex-direction: column; }
         .video-name { font-size: 1em; font-weight: 500; color: var(--text-main); }
@@ -207,7 +230,6 @@
             gap: 8px;
         }
 
-        /* ปุ่มที่ยังไม่มีลิงก์จะกดไม่ได้ */
         .watch-btn.disabled {
             background-color: var(--disabled-bg);
             color: var(--disabled-text);
@@ -221,259 +243,312 @@
             .sat-group, .sun-group { margin-left: 0; border-left: none; padding-left: 0; }
             .theme-toggle-btn { position: relative; top: 0; right: 0; margin-bottom: 20px; width: 100%; justify-content: center; }
             h1 { margin-top: 0; }
+            
         }
     </style>
 </head>
-<!-- ใส่ class="dark-mode" ไว้เป็นค่าเริ่มต้น -->
 <body class="dark-mode">
 
     <div class="container">
-        <!-- ปุ่มสลับโหมด เริ่มต้นแสดงเป็นโหมดสว่างเพราะหน้าเว็บเป็น Dark Mode แล้ว -->
         <button class="theme-toggle-btn" id="themeToggle">
             <span id="themeIcon">☀️</span> โหมดสว่าง
         </button>
 
         <div class="month-badge">
-            <span>สำหรับเดือนธันวาคม</span>
+            <span>สำหรับเดือนธันวาคม 2569</span>
         </div>
 
         <h1>📚 ตารางวิดีโอเรียน (เทอม 2/2569)</h1>
+        
 
         <!-- ==========================================
              วันเสาร์ (สีม่วง)
         =========================================== -->
         <div class="day-header saturday">🗓️ วันเสาร์</div>
 
-        <!-- วิชาที่ 1 (วันเสาร์) -->
         <div class="sat-group">
             <div class="subject-title">📌 1. วิชา โรงต้นกำลังและสถานีย่อย</div>
-            
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 1</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 2</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 3</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 4</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 5</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
         </div>
 
-        <!-- วิชาที่ 2 (วันเสาร์) -->
         <div class="sat-group">
             <div class="subject-title">📌 2. วิชา การออกแบบระบบไฟฟ้า</div>
-            
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 1</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 2</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 3</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 4</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 5</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
         </div>
-
 
         <!-- ==========================================
              วันอาทิตย์ (สีแดง)
         =========================================== -->
         <div class="day-header sunday">🗓️ วันอาทิตย์</div>
 
-        <!-- วิชาที่ 1 (วันอาทิตย์) -->
         <div class="sun-group">
             <div class="subject-title">📌 1. วิชา การแปลงรูปกำลังไฟฟ้า</div>
-            
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 1</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 2</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 3</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 4</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 5</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
         </div>
 
-        <!-- วิชาที่ 2 (วันอาทิตย์) -->
         <div class="sun-group">
-            <div class="subject-title">📌 2. วิชา กฎหมายธุรกิจสำหรับผู้ประกอบการ</div>
-            
-            <div class="video-card pending">
+            <div class="subject-title">📌 2. วิชา ปฏิบัติการแปลงรูปกำลังไฟฟ้า</div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 1</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 2</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 3</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 4</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 5</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
         </div>
 
-        <!-- วิชาที่ 3 (วันอาทิตย์) -->
         <div class="sun-group">
-            <div class="subject-title">📌 3. วิชา ระบบควบคุมเชิงตรรกะที่สามารถโปรแกรมได้ขั้นสูง</div>
-            
-            <div class="video-card pending">
+            <div class="subject-title">📌 3. วิชา กฎหมายธุรกิจสำหรับผู้ประกอบการ</div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 1</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 2</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 3</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 4</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
-            <div class="video-card pending">
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
                 <div class="video-info">
                     <span class="video-name">คลิปที่ 5</span>
-                    <span class="video-date">รออัปเดตวันที่</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
                 </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
                 <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
             </div>
         </div>
 
-    </div> <!-- ปิด container หลักอย่างถูกต้อง -->
+        <div class="sun-group">
+            <div class="subject-title">📌 4. วิชา ระบบควบคุมเชิงตรรกะที่สามารถโปรแกรมได้ขั้นสูง</div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-info">
+                    <span class="video-name">คลิปที่ 1</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-info">
+                    <span class="video-name">คลิปที่ 2</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-info">
+                    <span class="video-name">คลิปที่ 3</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-info">
+                    <span class="video-name">คลิปที่ 4</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-info">
+                    <span class="video-name">คลิปที่ 5</span>
+                    <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+        </div>
 
-    <!-- Script สำหรับระบบ Dark Mode -->
+    </div>
+
     <script>
         const themeToggle = document.getElementById('themeToggle');
         const body = document.body;
 
-        // เช็คว่าเคย "ปิด" Dark mode ไว้ไหม (ถ้าไม่เคย จะเป็น dark อัตโนมัติ)
         const currentTheme = localStorage.getItem('theme');
         if (currentTheme === 'light') {
             body.classList.remove('dark-mode');
             themeToggle.innerHTML = '<span id="themeIcon">🌙</span> โหมดกลางคืน';
         }
 
-        // เมื่อกดปุ่มสลับโหมด
         themeToggle.addEventListener('click', () => {
             body.classList.toggle('dark-mode');
-            
-            // เช็คสถานะหลังกด ว่าเป็นโหมดมืดหรือสว่าง แล้วอัปเดตข้อความ/บันทึกค่า
             if (body.classList.contains('dark-mode')) {
                 themeToggle.innerHTML = '<span id="themeIcon">☀️</span> โหมดสว่าง';
                 localStorage.setItem('theme', 'dark');
@@ -482,6 +557,7 @@
                 localStorage.setItem('theme', 'light');
             }
         });
+        
     </script>
 
 </body>

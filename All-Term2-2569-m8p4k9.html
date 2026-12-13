@@ -8,9 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <style>
-        /* -----------------------------------
-           ตัวแปรสีเริ่มต้น (โหมดสว่าง)
-        ----------------------------------- */
         :root {
             --bg-color: #f0f2f5;
             --container-bg: #ffffff;
@@ -25,11 +22,11 @@
             --divider-line: #dfe6e9;
             --divider-bg: #eef2f7;
             --divider-text: #2c3e50;
+            --checked-bg: #e8f5e9;
+            --checked-border: #81c784;
+            --accent-check: #2e7d32;
         }
 
-        /* -----------------------------------
-           ตัวแปรสีเมื่อเปิด Dark Mode
-        ----------------------------------- */
         body.dark-mode {
             --bg-color: #18191a;
             --container-bg: #242526;
@@ -44,6 +41,9 @@
             --divider-line: #4e4f50;
             --divider-bg: #2f3031;
             --divider-text: #e4e6eb;
+            --checked-bg: #1e3322;
+            --checked-border: #2e7d32;
+            --accent-check: #66bb6a;
         }
 
         body {
@@ -109,13 +109,52 @@
             text-align: center;
             color: var(--text-heading);
             margin-top: 5px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             font-weight: 600;
         }
 
-        /* -----------------------------------
-           การตกแต่งสำหรับ "วันเสาร์" (สีม่วง)
-        ----------------------------------- */
+        
+        .progress-bar-box {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .progress-summary {
+            font-size: 0.92em;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .progress-summary strong {
+            color: var(--accent-check);
+        }
+
+        .clear-checks-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.85em;
+            transition: 0.2s;
+        }
+
+        .clear-checks-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent-check);
+        }
+
+
         .day-header.saturday {
             background-color: #8e44ad;
             color: white;
@@ -136,9 +175,6 @@
         .btn-sat { background-color: #8e44ad; color: white; border: none; }
         .btn-sat:hover { background-color: #732d91; }
 
-        /* -----------------------------------
-           การตกแต่งสำหรับ "วันอาทิตย์" (สีแดง)
-        ----------------------------------- */
         .day-header.sunday {
             background-color: #e74c3c;
             color: white;
@@ -159,9 +195,6 @@
         .btn-sun { background-color: #e74c3c; color: white; border: none; }
         .btn-sun:hover { background-color: #c0392b; }
 
-        /* -----------------------------------
-           ตัวคั่นแบ่งเดือนในแต่ละวิชา
-        ----------------------------------- */
         .month-divider {
             display: flex;
             align-items: center;
@@ -191,9 +224,6 @@
             font-weight: 500;
         }
 
-        /* -----------------------------------
-           สไตล์ของรายวิชาและกล่องวิดีโอ 
-        ----------------------------------- */
         .subject-title {
             font-size: 1.1em;
             font-weight: 600;
@@ -210,7 +240,7 @@
             padding: 15px 20px;
             border-radius: 8px;
             margin-bottom: 12px;
-            transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s, border-color 0.3s, opacity 0.3s;
         }
 
         .video-card:hover {
@@ -221,6 +251,32 @@
         .video-card.pending {
             opacity: 0.6;
         }
+
+        
+        .video-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .clip-check {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-check);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .video-card.checked {
+            background: var(--checked-bg);
+            border-color: var(--checked-border);
+        }
+
+        .video-card.checked .video-name {
+            text-decoration: line-through;
+            opacity: 0.75;
+        }
+
 
         .video-info { display: flex; flex-direction: column; }
         .video-name { font-size: 1em; font-weight: 500; color: var(--text-main); }
@@ -251,6 +307,11 @@
             .sat-group, .sun-group { margin-left: 0; border-left: none; padding-left: 0; }
             .theme-toggle-btn { position: relative; top: 0; right: 0; margin-bottom: 20px; width: 100%; justify-content: center; }
             h1 { margin-top: 0; }
+            
+            .video-left { width: 100%; }
+            .progress-bar-box { flex-direction: column; align-items: stretch; }
+            .clear-checks-btn { width: 100%; }
+
         }
     </style>
 </head>
@@ -266,6 +327,16 @@
         </div>
 
         <h1>📚 ตารางวิดีโอเรียน (เทอม 2/2569)</h1>
+        
+        <div class="progress-bar-box">
+            <div class="progress-summary" id="progressSummary">
+                ดูแล้ว <strong id="checkedCount">0</strong> / <span id="totalCount">0</span> คลิป
+            </div>
+            <button type="button" class="clear-checks-btn" id="clearChecksBtn">
+                ↺ ล้างการติ๊กทั้งหมด
+            </button>
+        </div>
+
 
         <!-- ==========================================
              วันเสาร์ (สีม่วง)
@@ -274,50 +345,370 @@
 
         <div class="sat-group">
             <div class="subject-title">📌 1. วิชา โรงต้นกำลังและสถานีย่อย</div>
-                        <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-1" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 1</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-2" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 2</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-3" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 3</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-4" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 4</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมกราคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 6</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 7</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 8</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 9</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-5" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 5</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-6" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 6</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-7" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 7</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-8" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 8</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-9" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 9</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนกุมภาพันธ์ 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 10</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 11</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 12</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 13</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-10" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 10</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-11" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 11</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-12" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 12</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-13" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 13</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมีนาคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 14</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 15</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 16</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-14" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 14</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-15" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 15</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat1-clip-16" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 16</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
         </div>
 
         <div class="sat-group">
             <div class="subject-title">📌 2. วิชา การออกแบบระบบไฟฟ้า</div>
-                        <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-1" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 1</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-2" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 2</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-3" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 3</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-4" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 4</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมกราคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 6</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 7</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 8</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 9</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-5" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 5</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-6" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 6</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-7" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 7</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-8" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 8</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-9" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 9</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนกุมภาพันธ์ 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 10</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 11</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 12</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 13</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-10" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 10</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-11" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 11</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-12" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 12</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-13" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 13</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมีนาคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 14</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 15</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 16</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-14" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 14</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-15" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 15</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sat2-clip-16" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 16</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
         </div>
 
         <!-- ==========================================
@@ -327,74 +718,738 @@
 
         <div class="sun-group">
             <div class="subject-title">📌 1. วิชา การแปลงรูปกำลังไฟฟ้า</div>
-                        <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-1" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 1</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-2" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 2</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-3" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 3</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-4" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 4</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมกราคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 6</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 7</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 8</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 9</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-5" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 5</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-6" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 6</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-7" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 7</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-8" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 8</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-9" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 9</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนกุมภาพันธ์ 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 10</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 11</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 12</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 13</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-10" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 10</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-11" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 11</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-12" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 12</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-13" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 13</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมีนาคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 14</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 15</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 16</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-14" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 14</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-15" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 15</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun1-clip-16" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 16</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
         </div>
 
         <div class="sun-group">
-            <div class="subject-title">📌 2. วิชา กฎหมายธุรกิจสำหรับผู้ประกอบการ</div>
-                        <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="subject-title">📌 2. วิชา ปฏิบัติการแปลงรูปกำลังไฟฟ้า</div>
+            <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-1" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 1</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-2" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 2</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-3" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 3</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-4" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 4</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมกราคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 6</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 7</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 8</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 9</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-5" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 5</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-6" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 6</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-7" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 7</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-8" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 8</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-9" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 9</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนกุมภาพันธ์ 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 10</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 11</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 12</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 13</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-10" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 10</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-11" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 11</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-12" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 12</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-13" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 13</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมีนาคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 14</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 15</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 16</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-14" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 14</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-15" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 15</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun2-clip-16" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 16</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
         </div>
 
         <div class="sun-group">
-            <div class="subject-title">📌 3. วิชา ระบบควบคุมเชิงตรรกะที่สามารถโปรแกรมได้ขั้นสูง</div>
-                        <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 1</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 2</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 3</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 4</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="subject-title">📌 3. วิชา กฎหมายธุรกิจสำหรับผู้ประกอบการ</div>
+            <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-1" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 1</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-2" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 2</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-3" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 3</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-4" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 4</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมกราคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 5</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 6</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 7</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 8</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 9</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-5" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 5</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-6" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 6</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-7" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 7</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-8" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 8</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-9" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 9</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนกุมภาพันธ์ 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 10</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 11</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 12</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 13</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-10" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 10</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-11" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 11</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-12" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 12</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-13" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 13</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
             <div class="month-divider"><span>📅 เดือนมีนาคม 2570</span></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 14</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 15</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
-            <div class="video-card pending"><div class="video-info"><span class="video-name">คลิปที่ 16</span><span class="video-date">รออัปเดตวันที่</span></div><a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-14" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 14</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-15" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 15</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun3-clip-16" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 16</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+        </div>
+
+        <div class="sun-group">
+            <div class="subject-title">📌 4. วิชา ระบบควบคุมเชิงตรรกะที่สามารถโปรแกรมได้ขั้นสูง</div>
+            <div class="month-divider"><span>📅 เดือนธันวาคม 2569</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-1" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 1</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-2" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 2</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-3" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 3</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-4" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 4</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="month-divider"><span>📅 เดือนมกราคม 2570</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-5" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 5</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-6" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 6</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-7" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 7</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-8" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 8</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-9" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 9</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="month-divider"><span>📅 เดือนกุมภาพันธ์ 2570</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-10" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 10</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-11" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 11</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-12" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 12</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-13" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 13</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="month-divider"><span>📅 เดือนมีนาคม 2570</span></div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-14" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 14</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-15" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 15</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
+            <div class="video-card pending"><!-- เอา pending ออกเมื่อมีคลิป -->
+                <div class="video-left">
+                    <input type="checkbox" class="clip-check" data-clip-id="sun4-clip-16" title="ติ๊กเมื่อดูคลิปนี้แล้ว">
+                    <div class="video-info">
+                        <span class="video-name">คลิปที่ 16</span>
+                        <span class="video-date">รออัปเดตวันที่ <!-- วางตรงนี้: วันที่เรียน เช่น 19/12/69 --></span>
+                    </div>
+                </div>
+                <!-- วางตรงนี้: ลิงก์วิดีโอใน href="..." และเปลี่ยน disabled เป็น btn-sat หรือ btn-sun พร้อมแก้ข้อความปุ่มเป็น ▶ ดูวิดีโอ -->
+                <a href="#" target="_blank" class="watch-btn disabled">⏳ รออัปโหลด</a>
+            </div>
         </div>
 
     </div>
@@ -419,6 +1474,71 @@
                 localStorage.setItem('theme', 'light');
             }
         });
+        
+        const STORAGE_KEY = 'rmutsv_term2_2569_all_checked_clips';
+        const checkboxes = Array.from(document.querySelectorAll('.clip-check'));
+        const checkedCountEl = document.getElementById('checkedCount');
+        const totalCountEl = document.getElementById('totalCount');
+        const clearChecksBtn = document.getElementById('clearChecksBtn');
+
+        function loadCheckedSet() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function saveCheckedSet(checkedSet) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(checkedSet)));
+            } catch (e) {}
+        }
+
+        function updateProgressUI() {
+            const count = checkboxes.filter(cb => cb.checked).length;
+            if (checkedCountEl) checkedCountEl.textContent = count;
+            if (totalCountEl) totalCountEl.textContent = checkboxes.length;
+        }
+
+        const checkedSet = loadCheckedSet();
+        checkboxes.forEach((cb) => {
+            const clipId = cb.dataset.clipId;
+            const card = cb.closest('.video-card');
+            if (checkedSet.has(clipId)) {
+                cb.checked = true;
+                if (card) card.classList.add('checked');
+            }
+            cb.addEventListener('change', () => {
+                if (cb.checked) {
+                    checkedSet.add(clipId);
+                    if (card) card.classList.add('checked');
+                } else {
+                    checkedSet.delete(clipId);
+                    if (card) card.classList.remove('checked');
+                }
+                saveCheckedSet(checkedSet);
+                updateProgressUI();
+            });
+        });
+
+        if (clearChecksBtn) {
+            clearChecksBtn.addEventListener('click', () => {
+                checkedSet.clear();
+                checkboxes.forEach((cb) => {
+                    cb.checked = false;
+                    const card = cb.closest('.video-card');
+                    if (card) card.classList.remove('checked');
+                });
+                saveCheckedSet(checkedSet);
+                updateProgressUI();
+            });
+        }
+
+        updateProgressUI();
+
     </script>
 
 </body>
